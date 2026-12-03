@@ -185,6 +185,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.data_factory_integration_runtime_azure_ssis : (
+        v.edition == null || (contains(["Enterprise", "Standard"], v.edition))
+      )
+    ])
+    error_message = "must be one of: Enterprise, Standard"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_integration_runtime_azure_ssis : (
         v.copy_compute_scale == null || (v.copy_compute_scale.data_integration_unit == null || ((v.copy_compute_scale.data_integration_unit >= 4 && v.copy_compute_scale.data_integration_unit <= 256) && ((v.copy_compute_scale.data_integration_unit % 4) == 0)))
       )
     ])
@@ -197,6 +205,14 @@ EOT
       )
     ])
     error_message = "must be at least 5"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_integration_runtime_azure_ssis : (
+        v.license_type == null || (contains(["BasePrice", "LicenseIncluded"], v.license_type))
+      )
+    ])
+    error_message = "must be one of: BasePrice, LicenseIncluded"
   }
   validation {
     condition = alltrue([
@@ -422,6 +438,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 14 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
