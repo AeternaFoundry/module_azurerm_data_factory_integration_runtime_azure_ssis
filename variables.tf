@@ -59,6 +59,11 @@ Optional:
         - path (optional)
         - self_hosted_integration_runtime_name (required)
         - staging_storage_linked_service_name (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
     - vnet_integration (block):
         - public_ips (optional)
         - subnet_id (optional)
@@ -134,6 +139,12 @@ EOT
       path                                 = optional(string)
       self_hosted_integration_runtime_name = string
       staging_storage_linked_service_name  = string
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
     vnet_integration = optional(object({
       public_ips  = optional(list(string))

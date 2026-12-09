@@ -114,6 +114,16 @@ resource "azurerm_data_factory_integration_runtime_azure_ssis" "data_factory_int
     }
   }
 
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
+
   dynamic "vnet_integration" {
     for_each = each.value.vnet_integration != null ? [each.value.vnet_integration] : []
     content {
