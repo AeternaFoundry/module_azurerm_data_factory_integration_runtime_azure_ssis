@@ -164,10 +164,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.data_factory_integration_runtime_azure_ssis : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.data_factory_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_integration_runtime_azure_ssis : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_integration_runtime_azure_ssis : (
         contains(["Standard_D2_v3", "Standard_D4_v3", "Standard_D8_v3", "Standard_D16_v3", "Standard_D32_v3", "Standard_D64_v3", "Standard_E2_v3", "Standard_E4_v3", "Standard_E8_v3", "Standard_E16_v3", "Standard_E32_v3", "Standard_E64_v3", "Standard_D1_v2", "Standard_D2_v2", "Standard_D3_v2", "Standard_D4_v2", "Standard_A4_v2", "Standard_A8_v2"], v.node_size)
       )
     ])
-    error_message = "must be one of: Standard_D2_v3, Standard_D4_v3, Standard_D8_v3, Standard_D16_v3, Standard_D32_v3, Standard_D64_v3, Standard_E2_v3, Standard_E4_v3, Standard_E8_v3, Standard_E16_v3, Standard_E32_v3, Standard_E64_v3, Standard_D1_v2, Standard_D2_v2, Standard_D3_v2, Standard_D4_v2, Standard_A4_v2, Standard_A8_v2"
+    error_message = "must be one of: \"Standard_D2_v3\", \"Standard_D4_v3\", \"Standard_D8_v3\", \"Standard_D16_v3\", \"Standard_D32_v3\", \"Standard_D64_v3\", \"Standard_E2_v3\", \"Standard_E4_v3\", \"Standard_E8_v3\", \"Standard_E16_v3\", \"Standard_E32_v3\", \"Standard_E64_v3\", \"Standard_D1_v2\", \"Standard_D2_v2\", \"Standard_D3_v2\", \"Standard_D4_v2\", \"Standard_A4_v2\", \"Standard_A8_v2\""
   }
   validation {
     condition = alltrue([
@@ -199,7 +215,7 @@ EOT
         v.edition == null || (contains(["Enterprise", "Standard"], v.edition))
       )
     ])
-    error_message = "must be one of: Enterprise, Standard"
+    error_message = "must be one of: \"Enterprise\", \"Standard\""
   }
   validation {
     condition = alltrue([
@@ -220,10 +236,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.data_factory_integration_runtime_azure_ssis : (
+        v.express_vnet_integration == null || (can(regex("^(/[^/]+/[^/]+)+$", v.express_vnet_integration.subnet_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_integration_runtime_azure_ssis : (
         v.license_type == null || (contains(["BasePrice", "LicenseIncluded"], v.license_type))
       )
     ])
-    error_message = "must be one of: BasePrice, LicenseIncluded"
+    error_message = "must be one of: \"BasePrice\", \"LicenseIncluded\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_integration_runtime_azure_ssis : (
+        v.vnet_integration == null || (v.vnet_integration.vnet_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.vnet_integration.vnet_id))))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_integration_runtime_azure_ssis : (
+        v.vnet_integration == null || (v.vnet_integration.subnet_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.vnet_integration.subnet_id))))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -232,6 +272,14 @@ EOT
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_integration_runtime_azure_ssis : (
+        v.vnet_integration == null || (v.vnet_integration.public_ips == null || (alltrue([for x in v.vnet_integration.public_ips : can(regex("^(/[^/]+/[^/]+)+$", x))])))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -279,7 +327,7 @@ EOT
         v.catalog_info == null || (v.catalog_info.pricing_tier == null || (contains(["Basic", "S0", "S1", "S2", "S3", "S4", "S6", "S7", "S9", "S12", "P1", "P2", "P4", "P6", "P11", "P15", "GP_S_Gen5_1", "GP_S_Gen5_2", "GP_S_Gen5_4", "GP_S_Gen5_6", "GP_S_Gen5_8", "GP_S_Gen5_10", "GP_S_Gen5_12", "GP_S_Gen5_14", "GP_S_Gen5_16", "GP_S_Gen5_18", "GP_S_Gen5_20", "GP_S_Gen5_24", "GP_S_Gen5_32", "GP_S_Gen5_40", "GP_Gen5_2", "GP_Gen5_4", "GP_Gen5_6", "GP_Gen5_8", "GP_Gen5_10", "GP_Gen5_12", "GP_Gen5_14", "GP_Gen5_16", "GP_Gen5_18", "GP_Gen5_20", "GP_Gen5_24", "GP_Gen5_32", "GP_Gen5_40", "GP_Gen5_80", "BC_Gen5_2", "BC_Gen5_4", "BC_Gen5_6", "BC_Gen5_8", "BC_Gen5_10", "BC_Gen5_12", "BC_Gen5_14", "BC_Gen5_16", "BC_Gen5_18", "BC_Gen5_20", "BC_Gen5_24", "BC_Gen5_32", "BC_Gen5_40", "BC_Gen5_80", "HS_Gen5_2", "HS_Gen5_4", "HS_Gen5_6", "HS_Gen5_8", "HS_Gen5_10", "HS_Gen5_12", "HS_Gen5_14", "HS_Gen5_16", "HS_Gen5_18", "HS_Gen5_20", "HS_Gen5_24", "HS_Gen5_32", "HS_Gen5_40", "HS_Gen5_80"], v.catalog_info.pricing_tier)))
       )
     ])
-    error_message = "must be one of: Basic, S0, S1, S2, S3, S4, S6, S7, S9, S12, P1, P2, P4, P6, P11, P15, GP_S_Gen5_1, GP_S_Gen5_2, GP_S_Gen5_4, GP_S_Gen5_6, GP_S_Gen5_8, GP_S_Gen5_10, GP_S_Gen5_12, GP_S_Gen5_14, GP_S_Gen5_16, GP_S_Gen5_18, GP_S_Gen5_20, GP_S_Gen5_24, GP_S_Gen5_32, GP_S_Gen5_40, GP_Gen5_2, GP_Gen5_4, GP_Gen5_6, GP_Gen5_8, GP_Gen5_10, GP_Gen5_12, GP_Gen5_14, GP_Gen5_16, GP_Gen5_18, GP_Gen5_20, GP_Gen5_24, GP_Gen5_32, GP_Gen5_40, GP_Gen5_80, BC_Gen5_2, BC_Gen5_4, BC_Gen5_6, BC_Gen5_8, BC_Gen5_10, BC_Gen5_12, BC_Gen5_14, BC_Gen5_16, BC_Gen5_18, BC_Gen5_20, BC_Gen5_24, BC_Gen5_32, BC_Gen5_40, BC_Gen5_80, HS_Gen5_2, HS_Gen5_4, HS_Gen5_6, HS_Gen5_8, HS_Gen5_10, HS_Gen5_12, HS_Gen5_14, HS_Gen5_16, HS_Gen5_18, HS_Gen5_20, HS_Gen5_24, HS_Gen5_32, HS_Gen5_40, HS_Gen5_80"
+    error_message = "must be one of: \"Basic\", \"S0\", \"S1\", \"S2\", \"S3\", \"S4\", \"S6\", \"S7\", \"S9\", \"S12\", \"P1\", \"P2\", \"P4\", \"P6\", \"P11\", \"P15\", \"GP_S_Gen5_1\", \"GP_S_Gen5_2\", \"GP_S_Gen5_4\", \"GP_S_Gen5_6\", \"GP_S_Gen5_8\", \"GP_S_Gen5_10\", \"GP_S_Gen5_12\", \"GP_S_Gen5_14\", \"GP_S_Gen5_16\", \"GP_S_Gen5_18\", \"GP_S_Gen5_20\", \"GP_S_Gen5_24\", \"GP_S_Gen5_32\", \"GP_S_Gen5_40\", \"GP_Gen5_2\", \"GP_Gen5_4\", \"GP_Gen5_6\", \"GP_Gen5_8\", \"GP_Gen5_10\", \"GP_Gen5_12\", \"GP_Gen5_14\", \"GP_Gen5_16\", \"GP_Gen5_18\", \"GP_Gen5_20\", \"GP_Gen5_24\", \"GP_Gen5_32\", \"GP_Gen5_40\", \"GP_Gen5_80\", \"BC_Gen5_2\", \"BC_Gen5_4\", \"BC_Gen5_6\", \"BC_Gen5_8\", \"BC_Gen5_10\", \"BC_Gen5_12\", \"BC_Gen5_14\", \"BC_Gen5_16\", \"BC_Gen5_18\", \"BC_Gen5_20\", \"BC_Gen5_24\", \"BC_Gen5_32\", \"BC_Gen5_40\", \"BC_Gen5_80\", \"HS_Gen5_2\", \"HS_Gen5_4\", \"HS_Gen5_6\", \"HS_Gen5_8\", \"HS_Gen5_10\", \"HS_Gen5_12\", \"HS_Gen5_14\", \"HS_Gen5_16\", \"HS_Gen5_18\", \"HS_Gen5_20\", \"HS_Gen5_24\", \"HS_Gen5_32\", \"HS_Gen5_40\", \"HS_Gen5_80\""
   }
   validation {
     condition = alltrue([
@@ -449,6 +497,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
