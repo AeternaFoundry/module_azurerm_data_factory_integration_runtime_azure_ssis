@@ -332,6 +332,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.data_factory_integration_runtime_azure_ssis : (
+        v.catalog_info == null || (v.catalog_info.elastic_pool_name == null || (can(regex("^[^&%\\\\\\/?]{0,127}[^\\s.&%\\\\\\/?]$", v.catalog_info.elastic_pool_name))))
+      )
+    ])
+    error_message = "can't end with '.' or ' ', can't contain '%,&,\\,/,?' or control characters, and can't have more than 128 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_integration_runtime_azure_ssis : (
         v.catalog_info == null || (v.catalog_info.dual_standby_pair_name == null || (length(v.catalog_info.dual_standby_pair_name) > 0))
       )
     ])
@@ -497,6 +505,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
